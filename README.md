@@ -14,6 +14,7 @@ My personal [Pi coding agent](https://pi.dev) setup, designed to work consistent
 ├── package.json              # Pi package manifest (extensions/, prompts/, themes/ auto-discovered)
 ├── extensions/
 │   ├── agy-provider.ts       # Google Antigravity (agy) model provider — self-hosted code
+│   ├── pi-notify-sound.ts     # Cross-platform sound notifications — self-hosted code
 │   └── retry.ts              # /retry command: clean retry after network errors — self-hosted code
 ├── prompts/
 │   ├── analysis.md           # /analysis — fact-driven, concise analysis
@@ -77,6 +78,14 @@ When a turn fails with a retryable network/connection error, Pi's built-in retry
 - Persists that omission via native `context_edit` entries after the run settles, so future turns and resumed sessions never see the failed attempts.
 
 Just run `/retry` after a network error stops a turn.
+
+### `pi-notify-sound.ts` — cross-platform sound notifications
+
+Plays native alert sounds asynchronously when the agent settles (distinct sound for errors) and when `ask_user` prompts for input:
+
+- **macOS**: `afplay` with built-in sounds (Glass for completion, Ping for error, Hero for `ask_user`).
+- **Windows & WSL**: `powershell.exe` with `System.Media.SystemSounds` (Asterisk / Hand / Question), spawned with `windowsHide` so no console window flashes.
+- **Linux**: `paplay` with freedesktop sound theme files.
 
 ## Prompt templates
 

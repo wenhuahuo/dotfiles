@@ -17,5 +17,6 @@ missions/
 tmp/
 run-history.jsonl
 agy-bridge-sessions.json
+settings.json
 settings.json.bak*
 *.local.*
