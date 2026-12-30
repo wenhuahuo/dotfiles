@@ -1,0 +1,12 @@
+{
+  "theme": "dark",
+  "defaultThinkingLevel": "high",
+  "packages": [
+    "git:github.com/wenhuahuo/dotfiles",
+    "npm:pi-ask-user",
+    "npm:@ff-labs/pi-fff",
+    "npm:pi-undo-redo",
+    "npm:pi-compact-ui",
+    "npm:@gotgenes/pi-subagents"
+  ]
+}

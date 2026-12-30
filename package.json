@@ -1,0 +1,12 @@
+{
+  "name": "pi-config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal Pi coding agent configuration, extensions, prompt templates, and themes.",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

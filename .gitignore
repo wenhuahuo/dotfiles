@@ -1,1 +1,21 @@
+# OS / editor
 .DS_Store
+Thumbs.db
+
+# Node / build
+node_modules/
+
+# Pi runtime state and secrets — never commit these
+auth.json
+models-store.json
+models.json
+sessions/
+npm/
+state/
+fff/
+missions/
+tmp/
+run-history.jsonl
+agy-bridge-sessions.json
+settings.json.bak*
+*.local.*

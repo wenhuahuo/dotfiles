@@ -1,47 +1,112 @@
-# Personal OpenCode and NeoVim Configuration
+# pi-config — Personal Pi Coding Agent Configuration
 
-This repository stores my personal configuration for OpenCode and NeoVim. It intentionally keeps only the configuration that I currently use.
+[![pi-package](https://img.shields.io/badge/pi-package-blue)](https://github.com/earendil-works/pi)
 
-## OpenCode
+My personal [Pi coding agent](https://pi.dev) setup, designed to work consistently across **macOS and Windows**.
 
-### Agents
+- **Self-developed extensions, prompt templates, and themes** live in this repo as a standard Pi package.
+- **Third-party extensions** are not vendored here — they are referenced in [`settings.example.json`](settings.example.json) and listed below, and Pi installs them from npm automatically.
 
-- **Answer Agent**: A read-oriented answer agent with restricted write/edit permissions. It is used for question answering, code reading, and synthesis tasks.
-- **Writing Agent**: The primary writing coordinator. It depends on `ai-vibe-writing-skill`, but the local workflow is customized for paragraph/section-level writing rather than outline-first long-form drafting.
-- **Writing Subagents**: `style_extractor`, `content_writer`, `reviewer`, and optional `outline_manager`. The default loop is write -> review -> revise, with a maximum revision policy and explicit pass criteria.
-- **No Figure Generation Agents**: The previous figure generation workflow and OpenRouter image plugin have been removed. There is no `generate_image` or `analyze_image` tool registered in this config.
+## Repository layout
 
-### Skills
+```text
+.
+├── package.json              # Pi package manifest (extensions/, prompts/, themes/ auto-discovered)
+├── extensions/
+│   ├── agy-provider.ts       # Google Antigravity (agy) model provider — self-hosted code
+│   └── retry.ts              # /retry command: clean retry after network errors — self-hosted code
+├── prompts/
+│   ├── analysis.md           # /analysis — fact-driven, concise analysis
+│   └── dev.md                # /dev — minimal-change development workflow
+├── themes/                   # Custom theme .json files (synced from other devices)
+├── settings.example.json     # Example ~/.pi/agent/settings.json (package declarations)
+├── subagents.json            # Example ~/.pi/agent/subagents.json (promptInheritance for agy)
+├── models.example.json       # Sanitized ~/.pi/agent/models.json (uses env vars, no secrets)
+└── docs/
+    └── agy-provider.md       # Detailed Antigravity provider documentation
+```
 
-- **ai-vibe-writing-skill**: A customized writing skill based on [AI-Vibe-Writing-Skills](https://github.com/donghuixin/AI-Vibe-Writing-Skills/). Project-level `.ai_context/` is used only when a project needs writing memory or style context.
-- **pdf**: A PDF processing skill adapted from the [Anthropic PDF skill](https://github.com/anthropics/skills/tree/main/skills/pdf). It requires the related Python dependencies such as `pypdf` and `pdfplumber`.
+## Quick start (macOS & Windows)
 
-### Plugins
+### 1. Install this repository as a Pi package
 
-- **task-done-notify**: Plays a macOS sound and sends a desktop notification when an OpenCode session becomes idle or errors.
-- **opencode-quota**: Displays OpenCode quota/session token information. Toast notifications are disabled in `opencode/opencode-quota/quota-toast.json`.
+```bash
+pi install git:github.com/wenhuahuo/dotfiles
+```
 
-### Theme
+This installs and auto-loads everything in `extensions/`, `prompts/`, and `themes/` on both platforms. Pi handles package updates with:
 
-- **vscode-diy**: A simple VSCode-like OpenCode theme.
+```bash
+pi update git:github.com/wenhuahuo/dotfiles
+```
 
-## NeoVim
+> **Note for machines that previously copied files manually:** if `~/.pi/agent/extensions/` still contains loose copies of `agy-provider.ts` or `retry.ts`, remove them before installing the package so the same extension is not loaded twice.
 
-### Core
+### 2. Install third-party extensions
 
-- Uses `lazy.nvim` and imports plugin specs from `nvim/lua/plugins/`.
-- Uses the system clipboard via `unnamedplus`.
-- The stale `minuet-ai.nvim` spec has been removed to avoid lazy.nvim startup errors.
+Either merge the `"packages"` array from [`settings.example.json`](settings.example.json) into `~/.pi/agent/settings.json` (Windows: `%USERPROFILE%\.pi\agent\settings.json`) and restart Pi, or install them individually:
 
-### Plugins
+```bash
+pi install npm:pi-ask-user
+pi install npm:@ff-labs/pi-fff
+pi install npm:pi-undo-redo
+pi install npm:pi-compact-ui
+pi install npm:@gotgenes/pi-subagents
+```
 
-- **autopairs**: Automatic bracket and quote pairing.
-- **blink**: Completion UI and completion engine configuration.
-- **bufferline**: Buffer/tab line display.
-- **hopkey**: Fast in-buffer motion.
-- **illuminate**: Symbol and variable highlighting.
-- **markview**: Markdown preview and rendering.
-- **mason**: LSP/tool installer management.
-- **nvim-tree**: File tree explorer.
-- **tree-sitter**: Syntax parsing and highlighting.
-- **vscode**: VSCode-like NeoVim colorscheme.
+### 3. Merge config templates (optional, recommended for `agy`)
+
+- **`subagents.json`**: merge into `~/.pi/agent/subagents.json` (sets `promptInheritance: { "agy": "portable" }` so Pi's harness prompt is not injected into `agy`).
+- **`models.example.json`**: reference only. It defines a custom OpenAI-compatible provider whose key is read from the `WOKEY_API_KEY` environment variable (`"$WOKEY_API_KEY"`), so **no plaintext API keys are stored in config**. Never commit a real `~/.pi/agent/models.json` containing literal `sk-...` keys (it is covered by `.gitignore`).
+- **`settings.json`**: merge fields like `defaultThinkingLevel` and `theme` into your own `settings.json`; choose your default model interactively via `/model`.
+
+## Self-developed extensions
+
+### `agy-provider.ts` — Google Antigravity as a native Pi model / subagent
+
+Bridges official `agy` headless stream-json sessions into Pi's model registry. Pick `agy/gemini-4-neon` in `/model`, or pass `model: "agy/gemini-4-neon"` to built-in subagent types (`general-purpose`, `Explore`, `Plan`) with Pi's native `thinking` levels (`low` / `medium` / `high` / `xhigh`).
+
+See **[docs/agy-provider.md](docs/agy-provider.md)** for setup, thinking levels, session resume behavior, permission flags, and Antigravity vendor-policy notes.
+
+### `retry.ts` — `/retry` clean retry after network failures
+
+When a turn fails with a retryable network/connection error, Pi's built-in retry or manual prompting usually appends extra user messages into context. `/retry`:
+
+- Finds retryable failed assistant messages at the end of the current branch.
+- Triggers a fresh model turn while filtering out the trigger message and failed responses from the LLM context.
+- Persists that omission via native `context_edit` entries after the run settles, so future turns and resumed sessions never see the failed attempts.
+
+Just run `/retry` after a network error stops a turn.
+
+## Prompt templates
+
+| Template | Usage | Summary |
+|---|---|---|
+| `/analysis` | `/analysis <topic>` | Independent, evidence-driven analysis; checks false premises; avoids sycophancy and unnecessary alternatives. |
+| `/dev` | `/dev <task>` | Minimal-necessary-change implementation; asks before uncertain decisions; keeps git commits clean. |
+
+## Third-party extensions referenced
+
+| Package | What it provides | Source |
+|---|---|---|
+| `@gotgenes/pi-subagents` | In-process `subagent` tool with `model`/`thinking` overrides, parallel/background runs, `resume`, `steer_subagent` | [npm](https://www.npmjs.com/package/@gotgenes/pi-subagents) |
+| `pi-ask-user` | Interactive structured question prompts (`ask_user` tool) for clarification | [npm](https://www.npmjs.com/package/pi-ask-user) |
+| `@ff-labs/pi-fff` | Fuzzy path search (`fffind`) and fast content grep (`ffgrep`) | [npm](https://www.npmjs.com/package/@ff-labs/pi-fff) |
+| `pi-undo-redo` | Undo/redo support for Pi sessions | [npm](https://www.npmjs.com/package/pi-undo-redo) |
+| `pi-compact-ui` | More compact TUI message/tool rendering | [npm](https://www.npmjs.com/package/pi-compact-ui) |
+
+## Syncing prompts and themes from other devices
+
+To add prompt templates or themes from another machine:
+
+1. Copy `.md` prompt templates into `prompts/` and `.json` theme files into `themes/` (or `.md` skill directories into `skills/` if you add skills later).
+2. Commit and push to `main`.
+3. On other devices run `pi update git:github.com/wenhuahuo/dotfiles` and `/reload` (or restart Pi).
+
+## Security hygiene
+
+`.gitignore` explicitly blocks `auth.json`, `models.json`, `models-store.json`, `sessions/`, `agy-bridge-sessions.json` (contains conversation IDs), backups, and npm install caches. Only curated templates (`*.example.json`) and source code belong in this repository.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "wokey": {
+      "name": "Wokey",
+      "baseUrl": "https://api.wokey.ai/v1",
+      "api": "openai-completions",
+      "apiKey": "$WOKEY_API_KEY",
+      "compat": {
+        "supportsStore": false,
+        "supportsReasoningEffort": true,
+        "thinkingFormat": "openai",
+        "maxTokensField": "max_tokens"
+      },
+      "models": [
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon (Wokey)",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 0.45,
+            "output": 2.25,
+            "cacheRead": 0.0225,
+            "cacheWrite": 0
+          },
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          }
+        }
+      ]
+    }
+  }
+}
