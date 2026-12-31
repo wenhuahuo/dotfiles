@@ -1,5 +1,5 @@
 {
-  "theme": "dark",
+  "theme": "vscode-diy",
   "defaultThinkingLevel": "high",
   "packages": [
     "git:github.com/wenhuahuo/dotfiles",
