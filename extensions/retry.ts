@@ -36,7 +36,7 @@ export default function (pi: ExtensionAPI) {
 					projected.sourceEntry.type === "message" &&
 					message.role === "assistant" &&
 					message.stopReason === "error" &&
-					isRetryableAssistantError(message)
+					(isRetryableAssistantError(message) || message.errorMessage?.includes("Request blocked."))
 				) {
 					failedIds.unshift(projected.sourceEntry.id);
 					failedTimestamps.add(message.timestamp);
